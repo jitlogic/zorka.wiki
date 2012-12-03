@@ -1,4 +1,3 @@
-
 # Installation and configuration
 
 Unpack zorka archive into application server home directory (ex. `/opt/tomcat-7.0.29`).
