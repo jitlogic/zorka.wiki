@@ -2,14 +2,14 @@ Zorka is a powerful general purpose monitoring agent for your Java application s
 
 User Guide:
 
-* [Introduction to Zorka](Intro)
+* [Introduction to Zorka](wiki/Intro)
 
-* [Installation](Installation)
+* [Installation](wiki/Installation)
 
-* [Configuration](Configuring-Zorka)
+* [Configuration](wiki/Configuring-Zorka)
 
-* [Zorka API Reference](Zorka-API-reference)
+* [Zorka API Reference](wiki/Zorka-API-reference)
 
-* [Examples](Examples)
+* [Examples](wiki/Examples)
 
 
