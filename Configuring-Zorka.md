@@ -1,4 +1,3 @@
-
 # Configuring Zorka
 
 Zorka exposes its API as modules with functions in a Beanshell interpreter. Zabbix server can call these functions
