@@ -5,7 +5,7 @@ Zorka files will reside in `<server-home>/zorka` directory.  Unpacked directory 
 the following things:
 
 
-* `agent.jar` - agent jar file (with all dependencies included);
+* `zorka.jar` - agent jar file (with all dependencies included);
 
 * `conf/*.bsh` - extension scripts;
 
