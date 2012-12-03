@@ -1,16 +1,15 @@
-Zorka is a powerful general purpose monitoring agent for Java application servers. Zorka does not provide its own
-collector and is intended to integrate seamlessly with existing monitoring systems (with Zabbix support being
-implemented at first):
+Zorka is a powerful general purpose monitoring agent for your Java application servers. It is designed to  integrate seamlessly your Java applications with popular monitoring systems. Zabbix, Nagios, systems using SNMP or JMX protocols are supported, UNIX syslog protocol is also implemented. Zorka features dynamic JMX beans creation functions with dynamic attribute getter objects, aggregates and rank lists, bytecode instrumentation and beanshell scripting. With all these things it is possible to monitor applications that haven't been implemented with monitoring in mind with arbitrary granularity. Even monolithic applications (with no application server infrastructure at all) can be instrumented and monitored in detail. With Zorka you can step out of traditional monitoring limitations and do things that normally have to be implemented by application developers, for example auditing. 
 
-* integration with commonly used monitoring systems: Zabbix, (Nagios planned);
+User Guide:
 
-* programmability - zorka can be extended using BeanShell scripts;
+* [Introduction to Zorka](Intro)
 
-* bytecode instrumentation - zorka can instrument your code in several ways and present collected values via JMX Beans;
+* [Installation](Installation)
 
-* mapped mbeans - user can map calcluated values from some mbeans into other mbeans (on attribute basis);
-standard JMX clients can fetch these values;
+* [Configuration](Configuring-Zorka)
 
-* rank lists - customizable thread ranks, mbean ranks etc.
+* [Zorka API Reference](Zorka-API-reference)
 
-[Introduction](Intro)
+* [Examples](Examples)
+
+
