@@ -2,7 +2,7 @@ Zorka is a powerful general purpose monitoring agent for your Java application s
 
 Links:
 
-[Downloads](https://github.com/jitlogic/zorka/downloads)
+[Downloads](http://code.google.com/p/zorka/downloads/list)
 
 [Source code](https://github.com/jitlogic/zorka)
 
