@@ -293,6 +293,50 @@ instrumented methods and calculate method execution times
 
 Will submit created configurations to instrumentation engine.
 
+### Fetching arguments
+
+A set of functions has been defined to create spy probes that will can be injected into instrumented methods. All probes
+have `key` parameter that is used to store obtained values in fetch probes and some functions have additiona parameters.
+
+#### spy.fetchArg()
+
+    spy.fetchArg(key, num)
+
+Fetches `num`-th method argument. For instance method visible arguments start with 1 and argument number 0 contains
+reference to object instance on behalf of which method has been called (`this`). For static methods arguments start with
+0. Note that when instrumenting constructors, fetching reference to `this` is illegal at the beginning of constructor.
+You have to to this at return point of constructor.
+
+#### spy.fetchClass()
+
+    spy.fetchClass(key, name)
+
+Fetches class named `name` in the context of instrumented method (that is, with class loader of its parent class).
+Returns `java.lang.Class` object.
+
+#### spy.fetchError()
+
+    spy.fetchError(key)
+
+Fetches exception thrown out of method. This can be used only in error handling path (`.onError(...)`) of spy def.
+
+#### spy.fetchRetVal()
+
+    spy.fetchRetVal(key)
+
+Fetches return value of a method. This can be used only at return points (`.onReturn(...)`) of spy def.
+
+#### spy.fetchThread()
+
+    spy.fetchThread(key)
+
+Fetches thread executing method code. Returns `java.lang.Thread` object.
+
+#### spy.fetchTime()
+
+    spy.fetchTime(key)
+
+Fetches current time (`System.nanoTime()` result - nanoseconds since Epoch).
 
 ### Matching methods to be instrumented
 
@@ -304,7 +348,7 @@ functions. There are several functions that can create various types of matchers
     spy.byMethod(classPattern, methodPattern)
     spy.byMethod(access, classPattern, methodPattern, returnType, String...argTypes)
 
-These methods will choose which classes and methods will be instrumented. Both `classPattern` and `methodPattern` can
+These matchers will choose which classes and methods will be instrumented. Both `classPattern` and `methodPattern` can
 contain asterisk (`*`) or double asterisk (`**`) which has the same meaning as in Ant or Maven: single asterisk will
 choose all classes in given package (eg. `org.jboss.*`), and double asterisk will choose all classes in given package
 and all subpackages it contains. For method names single asterisk represents any sequence of characters (double asterisk
@@ -315,6 +359,19 @@ version of `byMethod()` allows for much finer control: it is possible to pass ac
 methods etc.) and define return type and types of arguments (as in java - eg. `int`, `void`, `String`,
 `com.mycompany.MyClass` etc.).
 
+#### spy.byClassAnnotation()
+
+    spy.byClassAnnotation(classAnnotation)
+    spy.byClassAnnotation(classAnnotation, methodPattern)
+    spy.byMethodAnnotation(classPattern, methodAnnotation)
+    spy.byClassMethodAnnotation(classAnnotation, methodAnnotation)
+
+These matchers will choose classes that are annotated by `classAnnotation` and methods matching `methodPattern` or
+all methods except constructors if method pattern has not been specified. Third and fourth variant allows matching
+also by method annotations. These matchers are useful in some cases, for example when looking for all EJB beans of
+certain type.
+
+
 ### Processing and filtering arguments
 
 Argument processor  There is a generic method `withProcessor(obj)` that allows attaching arbitrary argument processors
@@ -322,7 +379,7 @@ to spy configuration and some convenience methods attaching predefined processor
 
 #### Formatting strings
 
-    spy.formatter(dst, formatExpr);
+    spy.format(dst, formatExpr);
 
 Will evaluate `formatExpr`, substitute values (fetched in the same record) and store result at slot number `dst`.
 Format strings look like this:
@@ -457,10 +514,6 @@ In addition `keyExpr` can contain expressions fetching record arguments `${n.att
 
 It is also possible to attach single-method call statistic directly as mbean attribute:
 
-    spy.zorkaStat(mbsName, beanName, attrName, tstampField, timeField);
-
-All parameters are the same as in `toStats()` method (except for `keyExpr` which is missing).
-
 #### Intercepting and presenting objects via Zorka Getter
 
 Presenting intercepted values as mbean attributes is possible with `toGetter()` method:
@@ -470,14 +523,6 @@ Presenting intercepted values as mbean attributes is possible with `toGetter()` 
 This will present intercepted object as ValGetter attribute. Each time attribute is accessed (eg. via jconsole),
 Zorka will fetch value using attribute chain `(attr1, attr2, ...)` as in `zorka.jmx()` call.
 
-#### Logging collected events via Syslog
-
-    spy.syslogCollector(trapper, expr, severity, facility, hostname, tag)
-
-Parameter `trapper` must be a reference to trapper object obtained using `syslog.trapper()`. Parameter `expr` is message
-template (analogous to `keyExpr` in other collectors). Remaining parameters - `severity`, `facility`, `hostname` and
-`tag` work in the same way as in `syslog.log()` method.
-
 #### Sending collected events as SNMP traps
 
     spy.snmpCollector(trapper, oid, spcode, bindings)
@@ -486,22 +531,24 @@ Parameter `trapper` must be a reference to trapper object obtained using `snmp.t
 `enterprise-oid` field set to `oid` and all variables will have their keys starting with `oid`. Traps will be of
 `enterpriseSpecific` (6) type and specific code will be set to `spcode`.
 
-#### Sending collected events to Zabbix
+#### Using trappers with spy
 
-    spy.zabbixCollector(trapper, expr, key)
-    spy.zabbixCollector(trapper, expr, host, key)
+    spy.trapperCollector(trapper, logLevel, tagExpr, msgExpr, errExpr, errField)
 
-Parameter `trapper` must be a reference to zabbix trapper obtained using `zabbix.get()` function. Parameter `expr` is
-message template (analogous to `keyExpr` in other collectors). Parametry `key' refers to zabbix item key that will be
-populated. Item must be of proper type (text or number depending on data that is submitted).
+This function creates collector that will send messages via trapper. Several trapper types are available:
 
-#### Sending collected records to log file
+* file trappers - trappers that log messages to log file;
+* syslog trappers - trappers that send syslog messages;
+* zabbix trappers - trappers that send traps directly to zabbix;
 
-    spy.fileCollector(trapper, expr, logLevel)
+Arguments:
 
-Parameter `trapper` must be a reference to file trapper obtained using `zorka.fileTrapper()`, `zorka.dailyFileTrapper()`
-or `zorka.rollingFileTrapper()`. Second parameter `expr` contains template string used to create log messages. Parameter
-`logLevel` must be one of: `zorka.TRACE`, `zorka.DEBUG`, `zorka.INFO`, `zorka.WARN`, `zorka.ERROR` and `zorka.FATAL`.
+* `trapper` - configured and started trapper object;
+* `logLevel` - log level (ZorkaLogLevel constant);
+* `tagExpr` - log tag;
+* `msgExpr` - log message (if call succeeds);
+* `errExpr` - log message (if error occurs);
+* `errField` - spy record field that contains intercepted exception object;
 
 #### Passing records to another processing chain
 
