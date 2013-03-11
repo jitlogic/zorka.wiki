@@ -1,4 +1,5 @@
-# Installation and configuration
+
+# Installation
 
 Unpack zorka archive into application server home directory (ex. `/opt/tomcat-7.0.29`).
 Zorka files will reside in `<server-home>/zorka` directory.  Unpacked directory contains
@@ -122,3 +123,6 @@ architecture are you running for:
 * import `Template_Zorka_ActiveMQ*.xml` templates into Zabbix;
 
 
+## Zorka Viewer
+
+Zorka viewer is useful for analyzing data produced by Zorka Tracer. Viewer is standalone executable jar with swing GUI.
